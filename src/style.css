@@ -1,0 +1,195 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#widget {
+  position: relative;
+  width: 100vmin;
+  height: 100vmin;
+  cursor: grab;
+}
+
+#art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(60, 45, 20, 0.25));
+}
+
+/* ---------- tile + progress ring ---------- */
+.ring-track,
+.ring {
+  fill: none;
+  stroke-width: 3;
+}
+.ring-track {
+  stroke: #e6dbc3;
+}
+.ring {
+  stroke: #79a64a;
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+}
+#dots circle {
+  fill: #e2d5b9;
+  transition: fill 0.4s;
+}
+#dots circle.done {
+  fill: #79a64a;
+}
+#dots circle.current {
+  fill: #a9cb7f;
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+
+/* ---------- shared palette ---------- */
+.shadow { fill: rgba(90, 70, 40, 0.13); }
+.ceramic { fill: #e9dcc6; stroke: #c9b38f; stroke-width: 1; }
+.ceramic-band { fill: none; stroke: #7da35a; stroke-width: 1.6; stroke-linecap: round; opacity: 0.7; }
+.ceramic-foot { fill: #cdb48e; }
+.ceramic-rim { fill: #f3ebdc; stroke: #c9b38f; stroke-width: 1; }
+.froth { fill: #c9e0a6; opacity: 0.9; }
+.bubbles circle { fill: #e3f0cf; }
+.bamboo { fill: #ecd59a; stroke: #c8a95c; stroke-width: 0.8; }
+.bamboo-node { fill: #c8a95c; }
+.tines { fill: none; stroke: #d6b867; stroke-width: 1.3; stroke-linecap: round; }
+.tines-ring { fill: none; stroke: #b8963f; stroke-width: 0.8; }
+
+.glass-back { fill: rgba(206, 228, 240, 0.5); }
+.glass { fill: none; stroke: #a9bcc6; stroke-width: 1.6; stroke-linejoin: round; }
+.glass-shine { stroke: rgba(255, 255, 255, 0.9); stroke-width: 1.6; stroke-linecap: round; }
+.milk { fill: #fffdf8; stroke: #e8dcc4; stroke-width: 0.6; }
+#matcha-layer { }
+.blend { fill: #b4cf86; }
+.ice { fill: rgba(225, 242, 250, 0.75); stroke: rgba(160, 196, 214, 0.9); stroke-width: 0.8; }
+.swirl { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 8 6; opacity: 0; }
+
+.stream { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 5 3; }
+.milk-stream { stroke: #fffaf0; filter: drop-shadow(0 0 0.6px #c9bfae); }
+.matcha-stream { stroke: #74a243; }
+.pitcher-body { fill: #ffffff; stroke: #c4b8a3; stroke-width: 1; stroke-linejoin: round; }
+.pitcher-handle { fill: none; stroke: #c4b8a3; stroke-width: 2.2; stroke-linecap: round; }
+.pitcher-label { fill: #a8cce0; }
+
+.spoon-handle { fill: #d2d7db; stroke: #a6adb3; stroke-width: 0.6; }
+.spoon-bowl { fill: #d2d7db; stroke: #a6adb3; stroke-width: 0.6; }
+
+.straw { fill: none; stroke: #e98a9b; stroke-width: 3.2; stroke-linecap: round; }
+.sparkles path { fill: #f2c94c; }
+.heart { fill: #f4f9ec; opacity: 0.95; }
+
+/* ---------- scene visibility ---------- */
+.scene { display: none; }
+#widget[data-phase="0"] #scene-whisk,
+#widget[data-phase="1"] #scene-glass,
+#widget[data-phase="1"] #scene-milk,
+#widget[data-phase="2"] #scene-glass,
+#widget[data-phase="2"] #scene-matcha,
+#widget[data-phase="3"] #scene-glass,
+#widget[data-phase="3"] #scene-stir,
+#widget[data-phase="4"] #scene-glass,
+#widget[data-phase="4"] #scene-done { display: inline; }
+#widget[data-phase="3"] .swirl { opacity: 1; }
+
+/* ---------- looping animations (only while running) ---------- */
+.whisk { transform-box: view-box; transform-origin: 50px 58px; }
+.running .whisk { animation: whisk 0.55s ease-in-out infinite alternate; }
+.running .bubbles circle { animation: bubble 1.4s ease-in-out infinite; }
+.running .bubbles circle:nth-child(2) { animation-delay: 0.45s; }
+.running .bubbles circle:nth-child(3) { animation-delay: 0.9s; }
+
+.running .stream { animation: flow 0.5s linear infinite; }
+.pourer { transform-box: view-box; transform-origin: 50px 29px; }
+.running .pourer { animation: bob 2.4s ease-in-out infinite; }
+
+.spoon { transform-box: view-box; transform-origin: 50px 30px; }
+.running .spoon { animation: stir 1.8s ease-in-out infinite; }
+.running .swirl { animation: swirl 1.2s linear infinite; }
+
+.sparkles path { transform-box: fill-box; transform-origin: center; animation: twinkle 1.6s ease-in-out infinite; }
+.sparkles path:nth-child(2) { animation-delay: 0.5s; }
+.sparkles path:nth-child(3) { animation-delay: 1s; }
+
+@keyframes whisk {
+  from { transform: translateX(-7px) rotate(-9deg); }
+  to   { transform: translateX(7px) rotate(9deg); }
+}
+@keyframes bubble {
+  0%, 100% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  70% { transform: translateY(-2px); opacity: 0.8; }
+}
+@keyframes flow {
+  to { stroke-dashoffset: -8; }
+}
+@keyframes bob {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-4deg); }
+}
+@keyframes stir {
+  0%   { transform: translateX(-5px) rotate(-6deg); }
+  50%  { transform: translateX(5px) rotate(6deg); }
+  100% { transform: translateX(-5px) rotate(-6deg); }
+}
+@keyframes swirl {
+  to { stroke-dashoffset: -14; }
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(0.6); opacity: 0.5; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ---------- play/pause badge + time pill ---------- */
+#badge { opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.badge-bg { fill: rgba(255, 255, 255, 0.88); stroke: #79a64a; stroke-width: 1.4; }
+.badge-icon, .badge-icon rect { fill: #5e8f35; }
+#badge-pause { display: none; }
+.running #badge-play { display: none; }
+.running #badge-pause { display: inline; }
+.idle #badge,
+.paused #badge,
+#widget:hover #badge { opacity: 1; }
+.phase4 #badge { opacity: 0; }
+#widget.phase4:hover #badge { opacity: 1; }
+
+#pill {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(94, 143, 53, 0.92);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 15px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+#widget:hover #pill,
+.paused #pill { opacity: 1; }
+.paused #art { filter: drop-shadow(0 2px 3px rgba(60, 45, 20, 0.25)) saturate(0.6); }
+
+/* gentle hop when a phase changes */
+.hop #art { animation: hop 0.6s ease; }
+@keyframes hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-4%) scale(1.04); }
+}
